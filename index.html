@@ -59,11 +59,11 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.blob,.grao,.migalha{animation:none}.migalha{display:none}}
 
 /* ===== Layout ===== */
-.app{position:relative;z-index:1;max-width:1120px;margin:0 auto;
+.app{position:relative;z-index:1;max-width:780px;margin:0 auto;
   padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
 .glass{background:var(--glass);border:1px solid var(--line);border-radius:22px;
   backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:var(--shadow)}
-.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 
 /* topo */
@@ -94,8 +94,8 @@ button{cursor:pointer}
 .aviso.demo{background:var(--warn-bg);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);font-size:13px}
 
 /* hero / estoque */
-.hero{padding:22px;margin-bottom:18px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
-@media (max-width:860px){.hero{grid-template-columns:1fr 1fr}.hero .titulo{grid-column:1/-1}}
+.hero{padding:22px;margin-bottom:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.hero .titulo{grid-column:1/-1}
 .titulo h1{font-family:Fraunces,Georgia,serif;font-size:clamp(30px,5vw,44px);line-height:1.02;margin:6px 0 8px;text-wrap:balance}
 .titulo h1 em{font-style:italic;color:var(--accent)}
 .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -201,7 +201,7 @@ button.badge{cursor:pointer}
 /* admin */
 .admin{margin-top:18px;padding:18px;display:none}
 .admin.on{display:block;animation:entra .4s both}
-.adm-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.adm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
 .adm-grid label{font-size:12px;color:var(--muted);font-weight:600;display:grid;gap:6px}
 .adm-linha{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .sw{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
@@ -347,32 +347,17 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px}
         </div>
         <div class="adm-grid">
           <label>Lote<input class="campo" id="admLote"></label>
-          <label>Chocolate levados<input class="campo" id="admCh" type="number" min="0" inputmode="numeric"></label>
-          <label>Nutella levados<input class="campo" id="admNu" type="number" min="0" inputmode="numeric"></label>
+          <label>Chocolate disponíveis<input class="campo" id="admCh" type="number" min="0" inputmode="numeric"></label>
+          <label>Nutella disponíveis<input class="campo" id="admNu" type="number" min="0" inputmode="numeric"></label>
         </div>
         <div class="adm-linha">
           <button class="btn sec" id="btnSalvarEstoque">Salvar estoque</button>
           <button class="btn sec" id="btnAbrir">Fechar pedidos</button>
         </div>
-        <div style="font-size:12.5px;color:var(--muted);margin-top:10px">Na lista, toque no status para marcar como pago. O restante você também pode mudar direto na aba Config da planilha.</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:10px">Informe quantos cookies de cada sabor você tem na mão agora. Pedidos, pagamentos e cancelamentos ficam na aba Vendas da planilha.</div>
       </section>
     </div>
 
-    <section class="card glass">
-      <h2>Pedidos do lote</h2>
-      <p class="desc" id="descLista">Todo mundo vê a mesma lista, atualizada a cada poucos segundos.</p>
-      <div class="stats">
-        <div class="stat"><span>Pedidos</span><b id="sPedidos">0</b></div>
-        <div class="stat"><span>Cookies</span><b id="sCookies">0</b></div>
-        <div class="stat"><span id="sValorRot">Pagos</span><b id="sValor">0</b></div>
-      </div>
-      <div class="filtros">
-        <button class="filtro on" data-f="todos">Todos</button>
-        <button class="filtro" data-f="pend">Pendentes</button>
-        <button class="filtro" data-f="pagos">Pagos</button>
-      </div>
-      <div class="lista" id="lista"></div>
-    </section>
   </div>
   <footer>Feito em casa · atualizado <span id="atualizado">agora</span></footer>
 </div>
@@ -489,7 +474,7 @@ function demoChamar(d){
     if (String(d.pin) !== '1234') throw new Error('PIN incorreto. (Na demonstração é 1234.)');
     if (d.op === 'pago'){ const x = demo.pedidos.find(p=>p.id===d.id); if (x) x.pago = !!d.valor; }
     if (d.op === 'cancelar'){ demo.pedidos = demo.pedidos.filter(p=>p.id!==d.id); demoRecalc(); }
-    if (d.op === 'estoque'){ demo.estoque.ch = d.ch; demo.estoque.nu = d.nu; if (d.lote) demo.lote = d.lote; }
+    if (d.op === 'estoque'){ demo.estoque.ch = demo.estoque.vendidosCh + d.restamCh; demo.estoque.nu = demo.estoque.vendidosNu + d.restamNu; if (d.lote) demo.lote = d.lote; }
     if (d.op === 'abrir'){ demo.aberto = !!d.valor; }
     return {ok:true};
   }
@@ -566,6 +551,7 @@ function badge(pd){
 
 function renderLista(){
   const lista = $('lista');
+  if (!lista) return;
   const todos = (E.pedidos || []).slice().reverse();
   const pagos = todos.filter(p => p.pago);
   $('sPedidos').textContent = todos.length;
@@ -627,8 +613,9 @@ function renderAdmin(){
   $('btnAdmin').style.color = pin ? 'var(--accent)' : '';
   if (!pin || !E) return;
   if (document.activeElement !== $('admLote')) $('admLote').value = E.lote || '';
-  if (document.activeElement !== $('admCh')) $('admCh').value = E.estoque.ch;
-  if (document.activeElement !== $('admNu')) $('admNu').value = E.estoque.nu;
+  const rr = restam();
+  if (document.activeElement !== $('admCh')) $('admCh').value = rr.ch;
+  if (document.activeElement !== $('admNu')) $('admNu').value = rr.nu;
   $('btnAbrir').textContent = E.aberto ? 'Fechar pedidos' : 'Abrir pedidos';
 }
 
@@ -687,7 +674,7 @@ $('pinEntrar').onclick = async () => {
   catch (e) { toast(e.message, true); }
 };
 $('btnSair').onclick = () => { pin = ''; sess.del('rtc_pin'); render(); };
-$('btnSalvarEstoque').onclick = () => adminOp({op:'estoque', ch:Number($('admCh').value) || 0, nu:Number($('admNu').value) || 0, lote:$('admLote').value.trim()}, 'Estoque atualizado ✓');
+$('btnSalvarEstoque').onclick = () => adminOp({op:'estoque', restamCh:Number($('admCh').value) || 0, restamNu:Number($('admNu').value) || 0, lote:$('admLote').value.trim()}, 'Estoque atualizado ✓');
 $('btnAbrir').onclick = () => adminOp({op:'abrir', valor:!E.aberto}, E.aberto ? 'Pedidos fechados' : 'Pedidos abertos ✓');
 
 async function adminOp(d, msg){
