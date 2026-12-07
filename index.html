@@ -299,7 +299,7 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px}
         <p class="desc">O total já sai com a promoção: quanto mais cookies, maior o desconto.</p>
 
         <div class="passo">1 · Seu nome</div>
-        <input class="campo" id="nome" maxlength="40" autocomplete="given-name" placeholder="Ex.: Juliana, Rodrigo…">
+        <input class="campo" id="nome" maxlength="40" autocomplete="off" placeholder="Digite seu nome">
 
         <div class="passo">2 · Sabores</div>
         <div class="sabores">
@@ -634,7 +634,7 @@ document.querySelectorAll('.stepper button').forEach(b => b.onclick = () => {
   q[s] = Math.min(r[s], Math.max(0, q[s] + d));
   renderPedido();
 });
-$('nome').value = store.get('rtc_nome') || '';
+store.del('rtc_nome'); $('nome').value = '';
 $('nome').oninput = renderPedido;
 
 $('btnEnviar').onclick = async () => {
@@ -644,7 +644,6 @@ $('btnEnviar').onclick = async () => {
   try {
     const pago = $('jaPaguei').checked;
     const res = await chamar({acao:'pedido', nome, ch:q.ch, nu:q.nu, pago});
-    store.set('rtc_nome', nome);
     ultimoPedido = {id:res.id, total:res.total, avisou:pago};
     $('okTxt').textContent = nome.split(' ')[0] + ', seu pedido entrou na lista.';
     $('okTotal').textContent = brl(res.total);
