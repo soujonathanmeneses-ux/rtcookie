@@ -114,6 +114,11 @@ button{cursor:pointer}
 .campo{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--glass-2);outline:none;transition:border-color .2s,box-shadow .2s}
 .campo:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
 .campo::placeholder{color:var(--dim)}
+.obrig{color:#d9534f;font-weight:800;margin-left:4px}
+.campo.erro{border-color:#d9534f;box-shadow:0 0 0 4px rgba(217,83,79,.18);animation:treme .35s}
+@keyframes treme{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.aviso-nome{display:none;margin-top:8px;font-size:13px;font-weight:600;color:#d9534f}
+.aviso-nome.on{display:block}
 
 .sabores{display:grid;gap:10px}
 .linha-sabor{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--glass-2);transition:border-color .25s,transform .25s}
@@ -364,8 +369,9 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px}
         <h2>Fazer pedido</h2>
         <p class="desc">O total já sai com a promoção: quanto mais cookies, maior o desconto.</p>
 
-        <div class="passo">1 · Seu nome</div>
-        <input class="campo" id="nome" maxlength="40" autocomplete="off" placeholder="Digite seu nome">
+        <div class="passo">1 · Seu nome <span class="obrig">*</span></div>
+        <input class="campo" id="nome" maxlength="40" autocomplete="off" placeholder="Digite seu nome (obrigatório)" required aria-required="true">
+        <div class="aviso-nome" id="avisoNome">Coloque seu nome pra gente saber de quem é o pedido.</div>
 
         <div class="passo">2 · Sabores</div>
         <div class="sabores">
@@ -650,9 +656,10 @@ function renderPedido(){
   $('rEco').textContent = 'Você economiza ' + brl(desc);
   // dica do próximo degrau
   renderEscada(n, p);
-  const nome = $('nome').value.trim();
-  $('btnEnviar').disabled = enviando || !E.aberto || n === 0 || !nome;
-  $('btnEnviar').textContent = enviando ? 'Enviando…' : n ? 'Enviar pedido · ' + brl(total) : 'Enviar pedido';
+  const okNome = nomeValido($('nome').value);
+  $('btnEnviar').disabled = enviando || !E.aberto || n === 0;
+  $('btnEnviar').textContent = enviando ? 'Enviando…' : (n && !okNome) ? 'Coloque seu nome pra enviar' : n ? 'Enviar pedido · ' + brl(total) : 'Enviar pedido';
+  if (okNome) { $('nome').classList.remove('erro'); $('avisoNome').classList.remove('on'); }
 }
 
 function badge(pd){
@@ -742,9 +749,15 @@ document.querySelectorAll('.stepper button').forEach(b => b.onclick = () => {
 store.del('rtc_nome'); $('nome').value = '';
 $('nome').oninput = renderPedido;
 
+function nomeValido(v){ return (String(v).match(/[A-Za-zÀ-ÿ]/g) || []).length >= 2; }
 $('btnEnviar').onclick = async () => {
   const nome = $('nome').value.replace(/\s+/g, ' ').trim();
-  if (!nome || q.ch + q.nu === 0 || enviando) return;
+  if (!nomeValido(nome)) {
+    const c = $('nome'); c.classList.remove('erro'); void c.offsetWidth; c.classList.add('erro');
+    $('avisoNome').classList.add('on'); c.focus(); c.scrollIntoView({block:'center', behavior:'smooth'});
+    return;
+  }
+  if (q.ch + q.nu === 0 || enviando) return;
   enviando = true; renderPedido();
   try {
     const pago = $('jaPaguei').checked;
