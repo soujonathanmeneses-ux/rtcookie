@@ -216,13 +216,39 @@ button.badge{cursor:pointer}
 .veu{position:fixed;inset:0;z-index:20;background:rgba(10,6,4,.55);backdrop-filter:blur(6px);display:none;place-items:center;padding:20px}
 .veu.on{display:grid;animation:fade .25s both}
 @keyframes fade{from{opacity:0}}
-.modal{width:min(420px,100%);padding:26px;text-align:center;animation:sobe .4s cubic-bezier(.2,.8,.2,1) both}
-@keyframes sobe{from{opacity:0;transform:translateY(20px) scale(.96)}}
-.modal h3{font-family:Fraunces,Georgia,serif;font-size:26px;margin:10px 0 6px}
-.modal p{color:var(--muted);margin:0 0 14px}
-.selo{width:72px;height:72px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--ok-bg);color:var(--ok)}
-.selo svg{width:36px;height:36px}
-.modal .grande{font-family:Fraunces,Georgia,serif;font-size:40px;font-weight:700}
+.veu{overflow-y:auto}
+.cartao{width:min(400px,100%);position:relative;animation:tkEntra .7s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes tkEntra{from{opacity:0;transform:translateY(40px) scale(.92) rotate(-2deg)}to{opacity:1;transform:none}}
+.palco{position:relative;height:140px;display:grid;place-items:end center;margin-bottom:-34px;z-index:2}
+.biscoito{position:absolute;width:74px;height:74px;background:center/contain no-repeat;filter:drop-shadow(0 10px 14px rgba(30,14,6,.45));opacity:0;animation:tkCai .8s cubic-bezier(.3,1.5,.5,1) forwards}
+.biscoito.ch{background-image:var(--img-ch)}.biscoito.nu{background-image:var(--img-nu)}
+@keyframes tkCai{0%{opacity:0;transform:translate(var(--x),-120px) rotate(-90deg) scale(.6)}100%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.brilho{position:absolute;bottom:18px;width:220px;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(238,168,106,.45),transparent);filter:blur(6px)}
+.ticket{background:#fbf3e8;color:#2b1a10;border-radius:22px;padding:46px 24px 22px;text-align:center;position:relative;box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 0 1px rgba(90,52,32,.08);
+  -webkit-mask:radial-gradient(circle 13px at 0 63%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 63%,transparent 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 13px at 0 63%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 63%,transparent 98%,#000) right/51% 100% no-repeat}
+.ticket::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.tk-kicker{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8a6f5a}
+.ticket h3{font-family:Fraunces,Georgia,serif;font-size:34px;line-height:1.05;margin:6px 0 8px;text-wrap:balance}
+.ticket h3 em{font-style:normal;color:#b8611f;display:inline-block;animation:tkPula 1.6s ease-in-out .9s infinite}
+@keyframes tkPula{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(-2deg)}}
+.tk-frase{font-size:15px;color:#5a4334;margin:0 auto 16px;max-width:30ch}
+.tk-itens{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.tk-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:#f1e3d1;font-weight:600;font-size:14px}
+.tk-chip i{width:26px;height:26px;background:center/contain no-repeat}
+.tk-chip i.ch{background-image:var(--img-ch)}.tk-chip i.nu{background-image:var(--img-nu)}
+.tk-corte{border-top:2px dashed rgba(90,52,32,.22);margin:18px -24px 16px}
+.tk-linha{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:#8a6f5a;text-align:left}
+.tk-linha b{font-family:Fraunces,Georgia,serif;font-size:34px;color:#2b1a10;white-space:nowrap}
+.tk-eco{color:#1f8a52;font-weight:600}
+.tk-num{font-family:"JetBrains Mono",monospace;font-size:12px;color:#8a6f5a;margin-top:12px;display:flex;justify-content:space-between}
+.tk-codigo{height:26px;margin-top:8px;background:repeating-linear-gradient(90deg,#2b1a10 0 2px,transparent 2px 4px,#2b1a10 4px 5px,transparent 5px 8px,#2b1a10 8px 11px,transparent 11px 12px);opacity:.75;border-radius:2px}
+.tk-acoes{display:grid;gap:10px;margin-top:14px}
+.tk-acoes .pix-row{margin-top:0}
+.tk-acoes .caju-nota{text-align:center;margin-top:0;color:#f1e3d1}
+.miga{position:fixed;top:-20px;width:var(--s);height:var(--s);border-radius:45% 55% 50% 40%;background:var(--c);z-index:25;animation:tkChove var(--d) cubic-bezier(.3,.6,.6,1) forwards;pointer-events:none}
+@keyframes tkChove{to{transform:translate(var(--x),110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.cartao,.biscoito,.ticket h3 em{animation:none!important}.biscoito{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 .toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;z-index:30;padding:12px 18px;border-radius:14px;background:var(--fg);color:var(--bg);font-weight:600;font-size:14px;transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.erro{background:var(--bad);color:#fff}
@@ -274,7 +300,7 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px}
 
   <section class="hero glass">
     <div class="titulo">
-      <div class="kicker" id="kickerLote">Lote de hoje</div>
+      <div class="kicker" id="kickerLote">Fornada de hoje</div>
       <h1>Cookies do dia</h1>
       <p>Escolha os sabores, veja o desconto na hora e pague no Pix ou no Caju.</p>
     </div>
@@ -371,18 +397,27 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px}
 </div>
 
 <div class="veu" id="veuOk">
-  <div class="modal glass">
-    <div class="selo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>
-    <h3>Pedido enviado!</h3>
-    <p id="okTxt">Seu pedido entrou na lista.</p>
-    <div class="grande" id="okTotal">R$ 0,00</div>
-    <div class="pix-row" style="margin-top:14px">
-      <div class="pix-key" id="okPix">—</div>
-      <button class="btn sec" id="okCopiar">Copiar Pix</button>
+  <div class="cartao" id="okCartao">
+    <div class="palco" id="okPalco"><div class="brilho"></div></div>
+    <div class="ticket">
+      <div class="tk-kicker">Pedido confirmado</div>
+      <h3>Valeu, <em id="okNome">lenda</em>!</h3>
+      <p class="tk-frase" id="okFrase"></p>
+      <div class="tk-itens" id="okItens"></div>
+      <div class="tk-corte"></div>
+      <div class="tk-linha"><span>Total <span class="tk-eco" id="okEco"></span></span><b id="okTotal">R$ 0,00</b></div>
+      <div class="tk-num"><span id="okNum">PEDIDO</span><span id="okHora"></span></div>
+      <div class="tk-codigo"></div>
     </div>
-    <button class="btn pri" id="okAvisar">Já paguei (Pix ou Caju)</button>
-    <div class="caju-nota" style="text-align:center">Prefere pagar no Caju? Me chama que eu passo o pagamento.</div>
-    <button class="btn sec" id="okFechar" style="width:100%;margin-top:10px">Fechar</button>
+    <div class="tk-acoes">
+      <div class="pix-row">
+        <div class="pix-key" id="okPix">—</div>
+        <button class="btn sec" id="okCopiar">Copiar Pix</button>
+      </div>
+      <button class="btn pri" id="okAvisar">Já paguei (Pix ou Caju)</button>
+      <div class="caju-nota">Prefere pagar no Caju? Me chama que eu passo o pagamento.</div>
+      <button class="btn sec" id="okFechar" style="width:100%">Fechar</button>
+    </div>
   </div>
 </div>
 
@@ -499,7 +534,7 @@ function render(){
   const p = E.precos, r = restam();
   $('nomeSite').textContent = E.nome || 'RTCOOKIE';
   document.title = (E.nome || 'RTCOOKIE') + ' · Pedidos';
-  $('kickerLote').textContent = (E.lote || 'Lote de hoje') + ' · hoje';
+  $('kickerLote').textContent = 'Fornada de hoje';
   $('pixTopo').textContent = E.pix || '—';
   $('pixChave').textContent = E.pix || 'Chave Pix ainda não cadastrada';
   $('pixNome').textContent = E.nomePix ? 'Em nome de ' + E.nomePix : '';
@@ -645,11 +680,10 @@ $('btnEnviar').onclick = async () => {
     const pago = $('jaPaguei').checked;
     const res = await chamar({acao:'pedido', nome, ch:q.ch, nu:q.nu, pago});
     ultimoPedido = {id:res.id, total:res.total, avisou:pago};
-    $('okTxt').textContent = nome.split(' ')[0] + ', seu pedido entrou na lista.';
-    $('okTotal').textContent = brl(res.total);
+    montarTicket(nome, q.ch, q.nu, res);
     $('okPix').textContent = (E && E.pix) || '—';
     $('okAvisar').hidden = pago;
-    $('veuOk').classList.add('on'); confete();
+    $('veuOk').classList.add('on'); migalhas();
     q = {ch:0, nu:0}; $('jaPaguei').checked = false;
     await atualizar();
   } catch (e) { toast(e.message, true); await atualizar(); }
@@ -698,6 +732,51 @@ let tt;
 function toast(msg, erro){
   const t = $('toast'); t.textContent = msg; t.classList.toggle('erro', !!erro); t.classList.add('on');
   clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2800);
+}
+const FRASES = [
+  'Seu cookie já tem dono. Obrigado por apoiar o corre, lenda! 🍪',
+  'Pedido anotado com carinho. Já pode ir separando o café. ☕',
+  'Lenda que é lenda não perde fornada. Obrigado pela preferência!',
+  'Cookie reservado! Sua tarde acabou de ficar mais gostosa.',
+  'Obrigado por confiar no forno daqui. Já já tá na sua mão. 🙌'
+];
+function montarTicket(nome, ch, nu, res){
+  $('okNome').textContent = nome.split(' ')[0];
+  $('okFrase').textContent = FRASES[Math.floor(Math.random() * FRASES.length)];
+  $('okTotal').textContent = brl(res.total);
+  const normal = ch * ((E && E.precos && E.precos.choc) || 10) + nu * ((E && E.precos && E.precos.nut) || 12);
+  const eco = normal - res.total;
+  $('okEco').textContent = eco > 0 ? '· economizou ' + brl(eco) : '';
+  $('okNum').textContent = 'PEDIDO #' + String(res.id || '').slice(0, 6).toUpperCase();
+  $('okHora').textContent = new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  const itens = $('okItens'); itens.textContent = '';
+  [['ch','Chocolate',ch],['nu','Nutella',nu]].forEach(([k,n,v]) => {
+    if (!v) return;
+    const c = document.createElement('span'); c.className = 'tk-chip';
+    const i = document.createElement('i'); i.className = k; c.append(i, v + '× ' + n); itens.append(c);
+  });
+  const palco = $('okPalco'); palco.querySelectorAll('.biscoito').forEach(b => b.remove());
+  const lista = [...Array(ch).fill('ch'), ...Array(nu).fill('nu')].slice(0, 6), n = lista.length;
+  lista.forEach((k, j) => {
+    const b = document.createElement('div'); b.className = 'biscoito ' + k;
+    const meio = Math.abs(j - (n - 1) / 2) < 1;
+    b.style.setProperty('--x', ((j - (n - 1) / 2) * 46) + 'px');
+    b.style.setProperty('--y', (-(meio ? 26 : 8) - (j % 2) * 6) + 'px');
+    b.style.setProperty('--r', (Math.random() * 50 - 25) + 'deg');
+    b.style.animationDelay = (.25 + j * .12) + 's'; palco.append(b);
+  });
+  const cart = $('okCartao'); cart.style.animation = 'none'; cart.offsetHeight; cart.style.animation = '';
+}
+function migalhas(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cores = ['#c98a4e','#8a5a34','#eea86a','#5a3620','#f6ebdf'];
+  for (let k = 0; k < 36; k++){
+    const m = document.createElement('i'); m.className = 'miga';
+    m.style.left = Math.random() * 100 + 'vw'; m.style.setProperty('--s', (4 + Math.random() * 7) + 'px');
+    m.style.setProperty('--c', cores[k % cores.length]); m.style.setProperty('--x', (Math.random() * 160 - 80) + 'px');
+    m.style.setProperty('--d', (1.6 + Math.random() * 1.4) + 's'); m.style.animationDelay = Math.random() * .5 + 's';
+    document.body.append(m); setTimeout(() => m.remove(), 3600);
+  }
 }
 function confete(){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
