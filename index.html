@@ -143,6 +143,34 @@ button{cursor:pointer}
 
 .dica{display:flex;gap:10px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--fg);font-size:13.5px;border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);transition:opacity .3s}
 .dica .tag{background:var(--accent);color:var(--on-accent);font-weight:800;font-size:11px;padding:3px 8px;border-radius:8px;flex:none}
+.escada{margin-top:12px;border-radius:18px;padding:16px;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 14%,transparent),color-mix(in srgb,var(--accent) 4%,transparent))}
+.esc-topo{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.esc-topo .tag{background:var(--accent);color:var(--on-accent);font-weight:800;font-size:11px;letter-spacing:.06em;padding:4px 9px;border-radius:8px}
+.esc-tit{font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:700;line-height:1.1}
+.esc-tit em{color:var(--accent)}
+.esc-topo .sub{font-size:12.5px;color:var(--muted)}
+.degraus{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-top:6px}
+.trilho{position:absolute;left:12.5%;right:12.5%;top:22px;height:4px;border-radius:4px;background:var(--line)}
+.trilho i{position:absolute;inset:0 auto 0 0;width:0;border-radius:inherit;background:var(--accent);transition:width .5s cubic-bezier(.3,1.3,.5,1);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 70%,transparent)}
+.deg{position:relative;text-align:center;display:grid;justify-items:center;gap:6px}
+.bola{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;position:relative;z-index:1;background:var(--bg);border:2px solid var(--line);color:var(--muted);transition:all .35s cubic-bezier(.3,1.5,.5,1)}
+.deg .qtd{font-size:12px;color:var(--muted);font-weight:600}
+.deg .val{font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:700;line-height:1.1;color:var(--dim);transition:color .3s}
+.deg .val small{display:block;font-family:Inter,sans-serif;font-size:10.5px;font-weight:600;color:var(--dim)}
+.deg.feito .bola{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.deg.feito .val{color:var(--fg)}
+.deg.atual .bola{transform:scale(1.18);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent)}
+.deg.atual .val{color:var(--accent)}
+.deg.prox .bola{border-color:var(--accent);border-style:dashed;color:var(--accent);animation:escChama 1.6s ease-in-out infinite}
+@keyframes escChama{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 14%,transparent)}}
+.esc-msg{margin-top:14px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--glass-2);border:1px solid var(--line);font-size:14px}
+.esc-msg .ic{font-size:18px}
+.esc-msg b{color:var(--accent)}
+.esc-msg.max{border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.esc-msg.max b{color:var(--ok)}
+.esc-rodape{margin-top:10px;font-size:12px;color:var(--muted);text-align:center}
+@media (max-width:420px){.deg .val{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.deg.prox .bola{animation:none}.trilho i,.bola{transition:none}}
 
 .resumo{margin-top:16px;border-radius:16px;padding:16px;background:var(--glass-2);border:1px solid var(--line)}
 .resumo .l{display:flex;justify-content:space-between;padding:4px 0;color:var(--muted);font-size:14px}
@@ -348,7 +376,18 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px}
             </div>
           </div>
         </div>
-        <div class="dica" id="dica"><span class="tag">PROMO</span><span id="dicaTxt">Levando 2, você ganha R$ 2 de desconto.</span></div>
+        <div class="escada" id="escada">
+          <div class="esc-topo"><span class="tag">PROMO</span><div><div class="esc-tit">Leve mais, <em>pague menos</em></div><span class="sub">Pode misturar os sabores</span></div></div>
+          <div class="degraus">
+            <div class="trilho"><i id="escTrilho"></i></div>
+            <div class="deg" data-n="1"><div class="bola">1</div><div class="qtd">1 cookie</div><div class="val">—<small>preço normal</small></div></div>
+            <div class="deg" data-n="2"><div class="bola">2</div><div class="qtd">2 cookies</div><div class="val" id="escV2">−R$ 2<small>no total</small></div></div>
+            <div class="deg" data-n="3"><div class="bola">3</div><div class="qtd">3 cookies</div><div class="val" id="escV3">−R$ 5<small>no total</small></div></div>
+            <div class="deg" data-n="4"><div class="bola">4+</div><div class="qtd">4 ou mais</div><div class="val" id="escV4">−R$ 2<small>em cada um</small></div></div>
+          </div>
+          <div class="esc-msg" id="escMsg"><span class="ic">🍪</span><span id="dicaTxt"></span></div>
+          <div class="esc-rodape" id="escRodape">Chocolate R$ 10 · Nutella R$ 12 · desconto calculado na hora</div>
+        </div>
 
         <div class="passo">3 · Resumo</div>
         <div class="resumo">
@@ -558,6 +597,29 @@ function render(){
   const h = new Date(); $('atualizado').textContent = 'às ' + h.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
 }
 
+function renderEscada(n, p){
+  const nivel = Math.min(n, 4);
+  const val = (id, v, txt) => { const el = $(id); el.textContent = '−' + brl0(v); const s = document.createElement('small'); s.textContent = txt; el.append(s); };
+  val('escV2', p.d2, 'no total'); val('escV3', p.d3, 'no total'); val('escV4', p.d4, 'em cada um');
+  $('escRodape').textContent = 'Chocolate ' + brl0(p.choc) + ' · Nutella ' + brl0(p.nut) + ' · desconto calculado na hora';
+  document.querySelectorAll('#escada .deg').forEach(d => {
+    const k = Number(d.dataset.n);
+    d.classList.toggle('feito', nivel >= k);
+    d.classList.toggle('atual', nivel === k);
+    d.classList.toggle('prox', nivel + 1 === k);
+  });
+  $('escTrilho').style.width = (nivel <= 1 ? 0 : (nivel - 1) / 3 * 100) + '%';
+  const B = t => '<b>' + t + '</b>';
+  let t;
+  if (n === 0) t = 'Leve ' + B('2') + ' e já ganha ' + B(brl0(p.d2)) + ' de desconto.';
+  else if (n === 1) t = 'Falta ' + B('1 cookie') + ' pra ganhar ' + B(brl0(p.d2)) + ' de desconto.';
+  else if (n === 2) t = 'Você economiza ' + B(brl0(p.d2)) + '. Mais 1 e sobe pra ' + B(brl0(p.d3)) + '!';
+  else if (n === 3) t = 'Você economiza ' + B(brl0(p.d3)) + '. Com 4, cada um sai ' + B(brl0(p.d4)) + ' mais barato (' + brl0(4 * p.d4) + ' no total).';
+  else t = 'Desconto máximo! Você economiza ' + B(brl0(n * p.d4)) + ' 🎉';
+  $('escMsg').classList.toggle('max', n >= 4);
+  $('dicaTxt').innerHTML = t;
+}
+
 function renderPedido(){
   if (!E) return;
   const p = E.precos, r = restam();
@@ -575,13 +637,7 @@ function renderPedido(){
   $('rEco').hidden = desc === 0;
   $('rEco').textContent = 'Você economiza ' + brl(desc);
   // dica do próximo degrau
-  let dica;
-  if (n === 0) dica = 'Levando 2, você ganha ' + brl0(p.d2) + ' de desconto. Pode misturar os sabores!';
-  else if (n === 1) dica = 'Leve mais 1 e ganhe ' + brl0(p.d2) + ' de desconto.';
-  else if (n === 2) dica = 'Mais 1 cookie e o desconto sobe para ' + brl0(p.d3) + '.';
-  else if (n === 3) dica = 'Com 4, cada cookie sai ' + brl0(p.d4) + ' mais barato (' + brl0(4 * p.d4) + ' de desconto).';
-  else dica = 'Desconto máximo: ' + brl0(p.d4) + ' a menos em cada cookie. 🎉';
-  $('dicaTxt').textContent = dica;
+  renderEscada(n, p);
   const nome = $('nome').value.trim();
   $('btnEnviar').disabled = enviando || !E.aberto || n === 0 || !nome;
   $('btnEnviar').textContent = enviando ? 'Enviando…' : n ? 'Enviar pedido · ' + brl(total) : 'Enviar pedido';
