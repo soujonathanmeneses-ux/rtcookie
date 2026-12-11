@@ -195,8 +195,22 @@ button{cursor:pointer}
 .resumo .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--line);margin-top:8px;padding-top:12px}
 .resumo .total span{font-weight:600}
 .resumo .total b{font-family:Fraunces,Georgia,serif;font-size:36px;line-height:1;font-variant-numeric:tabular-nums}
+.economia.perde{color:var(--warn);background:var(--warn-bg)}
 .economia{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--ok);background:var(--ok-bg);padding:4px 10px;border-radius:999px}
 
+.quando{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.quando label{position:relative;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);cursor:pointer;user-select:none;transition:background .2s,border-color .2s,transform .15s}
+.quando label:active{transform:scale(.98)}
+.quando input{position:absolute;opacity:0;pointer-events:none}
+.quando b{font-size:15px}
+.quando small{font-size:12px;color:var(--muted)}
+.quando .selo{align-self:flex-start;margin-top:4px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+.quando .selo.cheio{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.quando label:has(input:checked){border-color:color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.quando label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.escada.sem-promo{opacity:.45;filter:grayscale(.6);transition:opacity .25s,filter .25s}
+.aviso-pg{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.aviso-pg b{color:var(--fg)}
 .check{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);cursor:pointer;user-select:none;transition:background .2s,border-color .2s}
 .check input{appearance:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--dim);display:grid;place-items:center;flex:none;margin:0;transition:all .2s}
 .check input:checked{background:var(--ok);border-color:var(--ok)}
@@ -420,10 +434,17 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px}
             <div class="deg" data-n="4"><div class="bola">4+</div><div class="qtd">4 ou mais</div><div class="val" id="escV4">−R$ 2<small>em cada um</small></div></div>
           </div>
           <div class="esc-msg" id="escMsg"><span class="ic">🍪</span><span id="dicaTxt"></span></div>
-          <div class="esc-rodape" id="escRodape">Chocolate R$ 10 · Nutella R$ 12 · desconto calculado na hora</div>
+          <div class="esc-rodape" id="escRodape">Chocolate R$ 10 · Nutella R$ 12 · válido para pagamento no dia</div>
         </div>
 
-        <div class="passo">3 · Resumo</div>
+        <div class="passo">3 · Quando você paga?</div>
+        <div class="quando" role="radiogroup" aria-label="Quando você paga">
+          <label><input type="radio" name="quando" value="hoje" checked><b>Hoje</b><small>Pix ou Caju no dia do pedido</small><span class="selo">Com promoção</span></label>
+          <label><input type="radio" name="quando" value="depois"><b>Depois</b><small>Pode pagar outro dia</small><span class="selo cheio">Preço cheio</span></label>
+        </div>
+        <p class="aviso-pg" id="avisoPg">A promoção vale para quem paga <b>no dia do pedido</b>. Se preferir pagar depois, tudo bem, só não entra o desconto.</p>
+
+        <div class="passo">4 · Resumo</div>
         <div class="resumo">
           <div class="l"><span>Preço normal</span><span id="rNormal">R$ 0,00</span></div>
           <div class="l desc-l"><span>Desconto da promoção</span><span id="rDesc">− R$ 0,00</span></div>
@@ -533,6 +554,7 @@ let filtro = 'todos';
 let pin = sess.get('rtc_pin') || '';
 let ultimoPedido = null;
 let enviando = false;
+const pagaDepois = () => (document.querySelector('input[name=quando]:checked') || {}).value === 'depois';
 
 /* ---------- Tema ---------- */
 (function(){
@@ -581,7 +603,7 @@ function demoChamar(d){
     if (!demo.aberto) throw new Error('Os pedidos estão fechados agora.');
     if (d.ch > rc) throw new Error('Só restam ' + rc + ' de chocolate.');
     if (d.nu > rn) throw new Error('Só restam ' + rn + ' de Nutella.');
-    const n = d.ch + d.nu, desc = descontoDe(n, p), total = d.ch*p.choc + d.nu*p.nut - desc;
+    const n = d.ch + d.nu, desc = d.pagamento === 'depois' ? 0 : descontoDe(n, p), total = d.ch*p.choc + d.nu*p.nut - desc;
     const id = Math.random().toString(36).slice(2,10);
     const h = new Date(); demo.pedidos.push({id, nome:d.nome, ch:d.ch, nu:d.nu, qtd:n, total, desconto:desc, pago:false, avisou:!!d.pago, hora:String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0')});
     demoRecalc(); return {ok:true, id, total};
@@ -641,7 +663,7 @@ function renderEscada(n, p){
   const nivel = Math.min(n, 4);
   const val = (id, v, txt) => { const el = $(id); el.textContent = '−' + brl0(v); const s = document.createElement('small'); s.textContent = txt; el.append(s); };
   val('escV2', p.d2, 'no total'); val('escV3', p.d3, 'no total'); val('escV4', p.d4, 'em cada um');
-  $('escRodape').textContent = 'Chocolate ' + brl0(p.choc) + ' · Nutella ' + brl0(p.nut) + ' · desconto calculado na hora';
+  $('escRodape').textContent = 'Chocolate ' + brl0(p.choc) + ' · Nutella ' + brl0(p.nut) + ' · válido para pagamento no dia do pedido';
   document.querySelectorAll('#escada .deg').forEach(d => {
     const k = Number(d.dataset.n);
     d.classList.toggle('feito', nivel >= k);
@@ -663,7 +685,11 @@ function renderEscada(n, p){
 function renderPedido(){
   if (!E) return;
   const p = E.precos, r = restam();
-  const n = q.ch + q.nu, normal = q.ch * p.choc + q.nu * p.nut, desc = descontoDe(n, p), total = normal - desc;
+  const depois = pagaDepois();
+  const n = q.ch + q.nu, normal = q.ch * p.choc + q.nu * p.nut, desc = depois ? 0 : descontoDe(n, p), total = normal - desc;
+  $('escada').classList.toggle('sem-promo', depois);
+  $('jaPaguei').closest('.check').hidden = depois;
+  if (depois) $('jaPaguei').checked = false;
   $('qCh').textContent = q.ch; $('qNu').textContent = q.nu;
   $('linhaCh').classList.toggle('ativo', q.ch > 0); $('linhaNu').classList.toggle('ativo', q.nu > 0);
   $('linhaCh').classList.toggle('off', r.ch === 0); $('linhaNu').classList.toggle('off', r.nu === 0);
@@ -674,10 +700,13 @@ function renderPedido(){
   $('rNormal').textContent = brl(normal);
   $('rDesc').textContent = '− ' + brl(desc);
   $('rTotal').textContent = brl(total);
-  $('rEco').hidden = desc === 0;
-  $('rEco').textContent = 'Você economiza ' + brl(desc);
+  const perde = depois ? descontoDe(n, p) : 0;
+  $('rEco').hidden = desc === 0 && perde === 0;
+  $('rEco').textContent = perde ? 'Pagando hoje você economizaria ' + brl(perde) : 'Você economiza ' + brl(desc);
   // dica do próximo degrau
   renderEscada(n, p);
+  if (depois) { $('escMsg').classList.remove('max'); $('dicaTxt').innerHTML = 'Pagando <b>depois</b> a promoção não vale. Escolha <b>Hoje</b> pra liberar o desconto.'; }
+  $('rEco').classList.toggle('perde', perde > 0);
   const okNome = nomeValido($('nome').value);
   $('btnEnviar').disabled = enviando || !E.aberto || n === 0;
   $('btnEnviar').textContent = enviando ? 'Enviando…' : (n && !okNome) ? 'Coloque seu nome pra enviar' : n ? 'Enviar pedido · ' + brl(total) : 'Enviar pedido';
@@ -783,13 +812,15 @@ $('btnEnviar').onclick = async () => {
   enviando = true; renderPedido();
   try {
     const pago = $('jaPaguei').checked;
-    const res = await chamar({acao:'pedido', nome, ch:q.ch, nu:q.nu, pago});
+    const pagamento = pagaDepois() ? 'depois' : 'hoje';
+    const res = await chamar({acao:'pedido', nome, ch:q.ch, nu:q.nu, pago, pagamento});
     ultimoPedido = {id:res.id, total:res.total, avisou:pago};
     montarTicket(nome, q.ch, q.nu, res);
     $('okPix').textContent = (E && E.pix) || '—';
     $('okAvisar').hidden = pago;
     $('veuOk').classList.add('on'); migalhas(); setTimeout(() => tocar('curto', .9), 350);
     q = {ch:0, nu:0}; $('jaPaguei').checked = false;
+    document.querySelector('input[name=quando][value=hoje]').checked = true;
     await atualizar();
   } catch (e) { toast(e.message, true); await atualizar(); }
   finally { enviando = false; renderPedido(); }
@@ -833,6 +864,7 @@ async function adminOp(d, msg){
 }
 
 /* ---------- Efeitos ---------- */
+document.querySelectorAll('input[name=quando]').forEach(r => r.addEventListener('change', renderPedido));
 let tt;
 function toast(msg, erro){
   const t = $('toast'); t.textContent = msg; t.classList.toggle('erro', !!erro); t.classList.add('on');
