@@ -354,6 +354,28 @@ button.badge{cursor:pointer}
 .pop-ok b{font-family:Fraunces,Georgia,serif;font-size:24px}
 .pop-ok span{color:var(--muted);font-size:14.5px}
 @media (prefers-reduced-motion:reduce){.pop-arte i,.pop-arte b{animation:none}}
+.esg{position:relative;overflow:hidden;margin-bottom:18px;padding:26px 22px 22px;border-radius:26px;text-align:center;
+  background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 62%),var(--glass);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:ultEntra .8s cubic-bezier(.2,.9,.25,1.1) both}
+.esg-arte{position:relative;height:118px;width:230px;margin:0 auto 4px}
+.esg-arte i{position:absolute;width:88px;height:88px;background:center/contain no-repeat;filter:drop-shadow(0 12px 16px rgba(30,14,6,.45));animation:popFlutua 3.6s ease-in-out infinite}
+.esg-arte i.ch{left:18px;top:22px;background-image:var(--img-ch);--r:-16deg}
+.esg-arte i.nu{right:18px;top:16px;background-image:var(--img-nu);--r:14deg;animation-delay:.7s}
+.esg-selo{position:absolute;left:50%;top:44px;transform:translateX(-50%) rotate(-8deg);padding:8px 16px;border-radius:10px;border:2.5px solid var(--accent);color:var(--accent);background:var(--bg);font-family:"Bagel Fat One",Fraunces,serif;font-size:24px;letter-spacing:.04em;box-shadow:0 10px 24px -10px rgba(0,0,0,.6);animation:esgCarimbo .6s .3s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes esgCarimbo{from{opacity:0;transform:translateX(-50%) rotate(-8deg) scale(1.8)}}
+.esg h2{margin:8px 0 8px;font-family:Fraunces,Georgia,serif;font-weight:800;font-size:clamp(30px,8.5vw,42px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+.esg h2 em{font-weight:600;color:var(--accent)}
+.esg>p{margin:0 auto;max-width:40ch;color:var(--muted);font-size:15px;line-height:1.55}
+.esg-vem{margin:18px auto 0;max-width:420px;padding:16px;border-radius:18px;background:var(--glass-2);border:1px solid var(--line);text-align:left}
+.esg-vem .kicker{color:var(--accent)}
+.esg-vem h3{margin:6px 0 4px;font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.15}
+.esg-vem>p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.5}
+.esg-vem form{display:grid;gap:10px}
+.esg-vem label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.esg-vem .btn{width:100%}
+.esg-feito{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ok)}
+body.esgotou #ultima,body.esgotou .hero,body.esgotou #cardPedido{display:none!important}
+@media (prefers-reduced-motion:reduce){.esg,.esg-arte i,.esg-selo{animation:none}}
 .sug-form .opc{font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:999px;background:var(--glass-2);color:var(--muted);margin-left:6px;text-transform:uppercase}
 .sug-card{display:flex;gap:12px;align-items:flex-start;margin-top:8px;padding:14px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
 .sug-card>svg{flex:none;color:var(--accent);margin-top:2px}
@@ -436,6 +458,28 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px}
     <div class="ult-topo"><span class="ult-selo">Só hoje</span><span class="ult-data">QUA · 16/12/2026</span></div>
     <h2>A última fornada <em>do ano</em></h2>
     <p>Depois dessa, o forno só volta em 2027. <b>Aproveite a promoção</b> e reserve o seu antes que acabe.</p>
+  </section>
+
+  <section class="esg" id="esgotado" hidden aria-labelledby="esgTitulo">
+    <div class="esg-arte" aria-hidden="true"><i class="ch"></i><i class="nu"></i><span class="esg-selo">ESGOTOU</span></div>
+    <h2 id="esgTitulo">Acabou tudo. <em>Obrigado, de verdade!</em></h2>
+    <p>Todos os cookies de hoje já têm dono. Obrigado a cada um que pediu, nesta fornada e durante o ano todo. Cada pedido fez a diferença.</p>
+    <div class="esg-vem">
+      <div class="kicker">O melhor ainda está por vir</div>
+      <h3>Em 2027 tem sabor novo, e quem escolhe é você</h3>
+      <p>Me conta qual sabor você quer provar ano que vem.</p>
+      <form id="esgForm" novalidate>
+        <label for="esgNome">Seu nome</label>
+        <input class="campo" id="esgNome" maxlength="40" autocomplete="off" placeholder="Como te chamam?">
+        <label for="esgSabor">Sabor que você quer</label>
+        <input class="campo" id="esgSabor" maxlength="80" autocomplete="off" placeholder="Escreva ou toque numa ideia">
+        <div class="pop-ideias" id="esgIdeias">
+          <button type="button">Kinder Bueno</button><button type="button">Pistache</button><button type="button">Ouro Branco</button><button type="button">Red velvet</button><button type="button">Doce de leite</button>
+        </div>
+        <button class="btn pri" id="esgEnviar" type="submit">Enviar sugestão</button>
+      </form>
+      <div class="esg-feito" id="esgFeito" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>Sua sugestão está anotada. Valeu!</div>
+    </div>
   </section>
 
   <section class="hero glass">
@@ -742,6 +786,10 @@ function render(){
   document.title = nomeMarca + ' · Pedidos';
   $('kickerLote').textContent = 'Fornada de hoje';
   $('ultima').hidden = hojeSP() !== '2026-12-16';
+  const esg = !!(E.estoque && (E.estoque.ch + E.estoque.nu) > 0 && r.ch + r.nu === 0);
+  if (esg !== document.body.classList.contains('esgotou')) { document.body.classList.toggle('esgotou', esg); if (esg) $('veuSug').classList.remove('on'); }
+  $('esgotado').hidden = !esg;
+  const jaSug = lerSug() === 'enviado'; $('esgForm').hidden = jaSug; $('esgFeito').hidden = !jaSug;
   const temSug = !!(E.sugestoes && !DEMO) && lerSug() !== 'enviado'; $('sugForm').hidden = !temSug; $('passoResumo').textContent = (temSug ? '5' : '4') + ' · Resumo';
   $('pixTopo').textContent = E.pix || '—';
   $('pixChave').textContent = E.pix || 'Chave Pix ainda não cadastrada';
@@ -1157,7 +1205,7 @@ function agendarPop(){
   const st = lerSug();
   if (st === 'enviado' || st === 'pulou:' + hojeSP()) return;
   popAgendado = true;
-  setTimeout(() => { if (!$('veuOk').classList.contains('on') && !$('veuPin').classList.contains('on')) $('veuSug').classList.add('on'); }, 3400);
+  setTimeout(() => { if (!document.body.classList.contains('esgotou') && !$('veuOk').classList.contains('on') && !$('veuPin').classList.contains('on')) $('veuSug').classList.add('on'); }, 3400);
 }
 function fecharPop(pulou){ $('veuSug').classList.remove('on'); if (pulou) gravarSug('pulou:' + hojeSP()); }
 $('popFechar').onclick = () => fecharPop(true);
@@ -1183,6 +1231,24 @@ $('popForm').onsubmit = async (ev) => {
     ok.querySelector('b').textContent = 'Anotado, valeu!';
     $('popForm').after(ok); tocar('curto', .8);
     setTimeout(() => fecharPop(false), 2200);
+  } catch (e) { toast(e.message, true); }
+  finally { bt.disabled = false; bt.textContent = 'Enviar sugestão'; }
+};
+
+$('esgIdeias').querySelectorAll('button').forEach(b => b.onclick = () => {
+  $('esgIdeias').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  $('esgSabor').value = b.textContent;
+});
+$('esgSabor').oninput = () => $('esgIdeias').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.textContent === $('esgSabor').value.trim()));
+$('esgForm').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const nome = $('esgNome').value.replace(/\s+/g, ' ').trim(), sabor = $('esgSabor').value.trim(), bt = $('esgEnviar');
+  if (!nomeValido(nome)) { $('esgNome').focus(); return toast('Coloque o seu nome', true); }
+  if (!nomeValido(sabor)) { $('esgSabor').focus(); return toast('Escreve o sabor que você gostaria', true); }
+  bt.disabled = true; bt.textContent = 'Enviando…';
+  try {
+    await chamar({acao:'sugestao', nome, sabor});
+    gravarSug('enviado'); $('esgForm').hidden = true; $('esgFeito').hidden = false; tocar('curto', .8); render();
   } catch (e) { toast(e.message, true); }
   finally { bt.disabled = false; bt.textContent = 'Enviar sugestão'; }
 };
