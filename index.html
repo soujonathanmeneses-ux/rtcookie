@@ -328,6 +328,12 @@ button.badge{cursor:pointer}
 .ult-faisca{position:absolute;width:10px;height:10px;pointer-events:none;background:var(--accent);opacity:.0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:faisca 3.2s ease-in-out infinite}
 @keyframes faisca{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:.85;transform:scale(1) rotate(45deg)}}
 @media (prefers-reduced-motion:reduce){.ultima,.ult-faisca,.ult-selo::before{animation:none}.ult-faisca{opacity:.5}}
+.sug-form .opc{font-size:10.5px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:999px;background:var(--glass-2);color:var(--muted);margin-left:6px;text-transform:uppercase}
+.sug-card{display:flex;gap:12px;align-items:flex-start;margin-top:8px;padding:14px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.sug-card>svg{flex:none;color:var(--accent);margin-top:2px}
+.sug-card>div{flex:1;min-width:0}
+.sug-card label{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
+.sug{border-color:rgba(238,168,106,.45)!important;background:rgba(238,168,106,.1)!important}
 .sug{margin-top:4px;padding:14px;border-radius:16px;background:rgba(255,240,225,.07);border:1px solid rgba(255,240,225,.14);color:#f1e3d1;text-align:left}
 .sug label{display:block;font-weight:700;font-size:14px;margin-bottom:2px}
 .sug small{display:block;font-size:12.5px;color:#c9b4a0;margin-bottom:10px}
@@ -477,7 +483,18 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px}
         </div>
         <p class="aviso-pg" id="avisoPg">A promoção vale para quem paga <b>no dia do pedido</b>. Se preferir pagar depois, tudo bem, só não entra o desconto.</p>
 
-        <div class="passo">4 · Resumo</div>
+        <div class="sug-form" id="sugForm" hidden>
+          <div class="passo">4 · Sabor para 2027 <span class="opc">opcional</span></div>
+          <div class="sug-card">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+            <div>
+              <label for="sugPedido">Ano que vem tem sabor novo. Qual você quer provar?</label>
+              <input class="campo" id="sugPedido" maxlength="80" autocomplete="off" placeholder="Ex.: Kinder Bueno, pistache, Ouro Branco…">
+            </div>
+          </div>
+        </div>
+
+        <div class="passo" id="passoResumo">4 · Resumo</div>
         <div class="resumo">
           <div class="l"><span>Preço normal</span><span id="rNormal">R$ 0,00</span></div>
           <div class="l desc-l"><span>Desconto da promoção</span><span id="rDesc">− R$ 0,00</span></div>
@@ -537,12 +554,6 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px}
       <div class="tk-codigo"></div>
     </div>
     <div class="tk-acoes">
-      <div class="pix-row">
-        <div class="pix-key" id="okPix">—</div>
-        <button class="btn sec" id="okCopiar">Copiar Pix</button>
-      </div>
-      <button class="btn pri" id="okAvisar">Já paguei (Pix ou Caju)</button>
-      <div class="caju-nota">Prefere pagar no Caju? Me chama que eu passo o pagamento.</div>
       <form class="sug" id="sugBox" hidden novalidate>
         <label for="sugSabor">Que sabor você quer em 2027?</label>
         <small>Ano que vem tem novidade. Me conta o que você gostaria de provar.</small>
@@ -551,6 +562,12 @@ footer{text-align:center;color:var(--dim);font-size:12px;margin-top:30px}
           <button class="btn pri" id="sugEnviar" type="submit">Enviar</button>
         </div>
       </form>
+      <div class="pix-row">
+        <div class="pix-key" id="okPix">—</div>
+        <button class="btn sec" id="okCopiar">Copiar Pix</button>
+      </div>
+      <button class="btn pri" id="okAvisar">Já paguei (Pix ou Caju)</button>
+      <div class="caju-nota">Prefere pagar no Caju? Me chama que eu passo o pagamento.</div>
       <button class="btn sec" id="okFechar" style="width:100%">Fechar</button>
     </div>
   </div>
@@ -678,6 +695,7 @@ function render(){
   document.title = nomeMarca + ' · Pedidos';
   $('kickerLote').textContent = 'Fornada de hoje';
   $('ultima').hidden = hojeSP() !== '2026-12-16';
+  const temSug = !!(E.sugestoes && !DEMO); $('sugForm').hidden = !temSug; $('passoResumo').textContent = (temSug ? '5' : '4') + ' · Resumo';
   $('pixTopo').textContent = E.pix || '—';
   $('pixChave').textContent = E.pix || 'Chave Pix ainda não cadastrada';
   $('pixNome').textContent = E.nomePix ? 'Em nome de ' + E.nomePix : '';
@@ -858,6 +876,10 @@ $('btnEnviar').onclick = async () => {
     const res = await chamar({acao:'pedido', nome, ch:q.ch, nu:q.nu, pago, pagamento});
     ultimoPedido = {id:res.id, total:res.total, avisou:pago};
     montarTicket(nome, q.ch, q.nu, res);
+    const sabor = $('sugPedido').value.trim();
+    if (sabor && E && E.sugestoes && !DEMO) {
+      chamar({acao:'sugestao', id:res.id, sabor}).then(() => { $('sugPedido').value = ''; sugEnviada(sabor); }).catch(() => { $('sugSabor').value = sabor; });
+    }
     $('okPix').textContent = (E && E.pix) || '—';
     $('okAvisar').hidden = pago;
     $('veuOk').classList.add('on'); migalhas(); setTimeout(() => tocar('curto', .9), 350);
@@ -876,6 +898,11 @@ async function copiar(txt){
 $('btnCopiar').onclick = () => copiar(E && E.pix);
 $('okCopiar').onclick = () => copiar(E && E.pix);
 $('okFechar').onclick = () => $('veuOk').classList.remove('on');
+function sugEnviada(sabor){
+  const sb = $('sugBox'); if (sb.dataset.enviado) return;
+  sb.dataset.enviado = '1'; sb.hidden = false; sb.querySelector('.sug-linha').hidden = true; sb.querySelector('small').hidden = true;
+  const ok = document.createElement('div'); ok.className = 'sug-ok'; ok.textContent = 'Anotado: ' + sabor + '. Valeu pela ideia!'; sb.append(ok);
+}
 function hojeSP(){ try { return new Intl.DateTimeFormat('en-CA', {timeZone:'America/Sao_Paulo'}).format(new Date()); } catch (e) { return ''; } }
 $('sugBox').onsubmit = async (ev) => {
   ev.preventDefault();
@@ -885,14 +912,13 @@ $('sugBox').onsubmit = async (ev) => {
   bt.disabled = true;
   try {
     await chamar({acao:'sugestao', id:ultimoPedido.id, sabor});
-    sb.dataset.enviado = '1'; sb.querySelector('.sug-linha').hidden = true;
-    const ok = document.createElement('div'); ok.className = 'sug-ok'; ok.textContent = 'Anotado! Valeu pela ideia, vou levar em conta pra 2027.'; sb.append(ok);
+    sugEnviada(sabor);
   } catch (e) { toast(e.message, true); }
   finally { bt.disabled = false; }
 };
 $('okAvisar').onclick = async () => {
   if (!ultimoPedido) return;
-  try { await chamar({acao:'avisar', id:ultimoPedido.id}); toast('Valeu! O Jonathan vai conferir o pagamento.'); $('veuOk').classList.remove('on'); atualizar(); }
+  try { await chamar({acao:'avisar', id:ultimoPedido.id}); toast('Valeu! O Jonathan vai conferir o pagamento.'); $('okAvisar').hidden = true; atualizar(); }
   catch (e) { toast(e.message, true); }
 };
 
@@ -935,7 +961,7 @@ const FRASES = [
 ];
 function montarTicket(nome, ch, nu, res){
   const sb = $('sugBox'); sb.hidden = !(E && E.sugestoes && !DEMO); sb.dataset.enviado = '';
-  sb.querySelector('.sug-ok')?.remove(); sb.querySelector('.sug-linha').hidden = false; $('sugSabor').value = '';
+  sb.querySelector('.sug-ok')?.remove(); sb.querySelector('.sug-linha').hidden = false; sb.querySelector('small').hidden = false; $('sugSabor').value = '';
   $('okNome').textContent = nome.split(' ')[0];
   $('okFrase').textContent = FRASES[Math.floor(Math.random() * FRASES.length)];
   $('okTotal').textContent = brl(res.total);
